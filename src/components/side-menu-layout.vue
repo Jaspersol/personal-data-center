@@ -32,14 +32,18 @@ function handleSelectMenu(index) {
 <style scoped>
 .page {
   display: flex;
-  flex-direction: row;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  background: #f5f7fa;
+  overflow: hidden;
 }
 
 .view {
-  margin: 20px;
   flex: 1;
-  overflow: hidden;
+  min-width: 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
 }
 </style>

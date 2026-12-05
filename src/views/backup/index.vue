@@ -9,6 +9,7 @@ const state = reactive({
   selectedForBackup: [],
   backupResult: null,
   loading: false,
+  readingLog: false,
   logContent: "",
 });
 
@@ -30,18 +31,27 @@ function getSelectedSources() {
 
 async function readLog() {
   if (!hasApi.value) return;
+  state.readingLog = true;
   try {
     state.logContent = await window.backupApi.readLog();
   } catch {
     ElMessage.error("读取日志失败");
+  } finally {
+    state.readingLog = false;
   }
 }
 
 async function runBackup() {
   if (!hasApi.value) return;
   const selectedSources = getSelectedSources();
-  if (!state.backupDestination.trim()) return ElMessage.warning("请先在设置中配置备份存放路径");
-  if (selectedSources.length === 0) return ElMessage.warning("请至少勾选一个要备份的源路径");
+  if (!state.backupDestination.trim()) {
+    ElMessage.warning("请先在设置中配置备份存放路径");
+    return;
+  }
+  if (selectedSources.length === 0) {
+    ElMessage.warning("请至少勾选一个要备份的源路径");
+    return;
+  }
 
   state.loading = true;
   try {
@@ -87,9 +97,14 @@ onUnmounted(() => unsubscribeSettings());
 
 <template>
   <div class="button-row">
-    <el-button :disabled="state.loading" @click="runBackup">手动执行备份</el-button>
-    <el-button @click="openPath(state.backupDestination)">打开备份路径</el-button>
-    <el-button @click="readLog">刷新日志</el-button>
+    <el-button type="primary" :loading="state.loading" @click="runBackup">手动执行备份</el-button>
+    <el-button
+      :disabled="!hasApi || !state.backupDestination"
+      @click="openPath(state.backupDestination)"
+    >
+      打开备份路径
+    </el-button>
+    <el-button :loading="state.readingLog" @click="readLog">刷新日志</el-button>
   </div>
   <div class="main-container">
     <div class="checkbox-container">
@@ -128,18 +143,22 @@ onUnmounted(() => unsubscribeSettings());
 }
 
 .main-container {
-  padding: 10px 0;
   display: flex;
-  flex-direction: row;
   flex: 1;
+  flex-direction: row;
+  gap: 20px;
   min-width: 0;
-  height: calc(100vh - 80px);
+  align-items: stretch;
+  min-height: 0;
   overflow: hidden;
 }
 
 .checkbox-container {
   display: flex;
   flex-direction: column;
+  width: 360px;
+  flex: none;
+  min-width: 0;
 }
 
 .checkbox-card {
@@ -162,14 +181,14 @@ onUnmounted(() => unsubscribeSettings());
 }
 
 .checkbox-card span {
-  width: 150px;
+  flex: 1;
+  min-width: 0;
   white-space: pre-wrap;
   word-wrap: break-word;
-  margin-right: 10px;
+  margin-right: auto;
 }
 
 .log-container {
-  margin-left: 20px;
   display: flex;
   flex-direction: column;
   flex: 1;

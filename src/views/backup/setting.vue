@@ -152,7 +152,9 @@ onUnmounted(() => unsubscribeSettings());
 <style scoped>
 .setting-container {
   display: flex;
-  height: calc(100vh - 150px);
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -166,11 +168,16 @@ onUnmounted(() => unsubscribeSettings());
 
 .load-position {
   display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
   white-space: nowrap;
 }
 
 .load-position div {
-  max-width: calc(100vw - 400px);
+  flex: 1;
+  min-width: 0;
   overflow: auto;
   white-space: nowrap;
 }
